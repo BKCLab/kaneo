@@ -18,12 +18,14 @@ services:
   kaneo:
     image: ghcr.io/bkclab/kaneo:latest
     ports:
-      - "5173:5173"
+      - "127.0.0.1:5173:5173"
     env_file:
       - .env
     depends_on:
       postgres:
         condition: service_healthy
+      silo:
+        condition: service_started
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "wget", "-Y", "off", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:5173/api/health"]
@@ -32,5 +34,18 @@ services:
       start_period: 60s
       retries: 3
 
+  silo:
+    image: pgsty/silo:latest
+    command: server /data --console-address ":9001"
+    ports:
+      - "127.0.0.1:19001:9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Set MINIO_ROOT_PASSWORD in .env}
+    volumes:
+      - silo_data:/data
+    restart: unless-stopped
+
 volumes:
   postgres_data:
+  silo_data:

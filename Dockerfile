@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS api-builder
+FROM node:24.22.2-alpine AS api-builder
 
 RUN apk add --no-cache python3 make g++ && \
   corepack enable && \
@@ -60,7 +60,7 @@ RUN pnpm run build
 # Assembles the production node_modules on the BUILD platform (native, no QEMU emulation).
 # All API runtime deps are pure JavaScript (bcrypt was replaced with bcryptjs), so this
 # node_modules is architecture-independent and is copied into the runtime stage below.
-FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS api-runtime
+FROM node:24.22.2-alpine AS api-runtime
 
 WORKDIR /app
 
@@ -93,7 +93,7 @@ COPY --from=api-builder /app/plugins/gantt/dist ./plugins/gantt/dist
 COPY --from=api-builder /app/packages/plugin-loader/dist ./packages/plugin-loader/dist
 COPY --from=api-builder /app/packages/cli/dist ./packages/cli/dist
 
-FROM --platform=$BUILDPLATFORM node:24.22.2-alpine AS web-builder
+FROM node:24.22.2-alpine AS web-builder
 
 RUN apk add --no-cache python3 make g++ && \
   corepack enable && \
