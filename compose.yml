@@ -16,15 +16,11 @@ services:
       retries: 5
 
   kaneo:
-    image: ghcr.io/usekaneo/kaneo:latest
+    image: ghcr.io/bkclab/kaneo:latest
     ports:
       - "5173:5173"
     env_file:
       - .env
-    # Plugins: mount a project with kaneo.config.ts and its node_modules.
-    # See https://kaneo.app/docs/core/plugins
-    # volumes:
-    #   - ./my-kaneo:/kaneo:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -35,12 +31,6 @@ services:
       timeout: 5s
       start_period: 60s
       retries: 3
-
-#  Optional for HA Setup
-#  redis:
-#    image: valkey/valkey
-#    ports:
-#      - "6379:6379"
 
 volumes:
   postgres_data:
