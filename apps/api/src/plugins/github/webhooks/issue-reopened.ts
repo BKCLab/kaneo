@@ -94,10 +94,7 @@ export async function handleIssueReopened(payload: IssueReopenedPayload) {
               source: "issue_reopened",
             });
 
-            if (
-              existingMetadata.createdFrom === "kaneo" ||
-              existingMetadata.state === "open"
-            ) {
+            if (existingMetadata.state === "open") {
               return;
             }
 

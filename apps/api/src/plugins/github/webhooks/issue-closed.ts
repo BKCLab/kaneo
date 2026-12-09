@@ -94,10 +94,6 @@ export async function handleIssueClosed(payload: IssueClosedPayload) {
               source: "issue_closed",
             });
 
-            if (existingMetadata.createdFrom === "kaneo") {
-              return;
-            }
-
             if (
               inboundEcho(
                 existingMetadata.lastSync?.state,
